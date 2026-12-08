@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Soumy AI | Light Generator</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #1a1a1a;
+            color: #e0e0e0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            max-width: 600px;
+            text-align: center;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.1);
+            background: #2d2d2d;
+        }
+        h1 {
+            color: #00ffff; /* Cyan accent */
+            margin-bottom: 10px;
+        }
+        p {
+            line-height: 1.6;
+            color: #aaaaaa;
+        }
+        .btn-download {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 15px 30px;
+            background-color: #555; /* Серый цвет, так как ссылка пока нерабочая/заглушка */
+            color: #fff;
+            text-decoration: none;
+            font-weight: bold;
+            border-radius: 5px;
+            cursor: not-allowed; /* Курсор запрета, если ссылка пустая */
+            opacity: 0.7;
+        }
+        .btn-download.active {
+            background-color: #00ffff;
+            color: #000;
+            cursor: pointer;
+            opacity: 1;
+        }
+        .bonus-note {
+            margin-top: 15px;
+            font-size: 0.9em;
+            color: #ffaa00;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Soumy AI</h1>
+    <p><strong>KuLite Engine v1.0</strong></p>
+    <p>Ультралегкий генератор процедурной графики.<br>Работает даже на слабых ПК (Celeron + 512MB VRAM).</p>
+    
+    <!-- КНОПКА СКАЧИВАНИЯ -->
+    <!-- href="#" означает, что ссылка временно никуда не ведет -->
+    <!-- Когда будешь готов, просто замени "#" на реальную ссылку из Releases -->
+    <a href="#" id="download-btn" class="btn-download">
+        ⬇ Скачать Soumy Program (.zip)
+    </a>
+    
+    <div class="bonus-note">
+        🎁 БОНУС: Внутри архива будет модель <strong>Soumy 1.0 KuLite</strong>.<br>
+        <span style="font-size: 0.8em; color: #888;">(Файл скоро появится)</span>
+    </div>
+</div>
+
+<script>
+    // Простой скрипт, который блокирует клик по заглушке, 
+    // чтобы пользователь не думал, что сайт сломан
+    document.getElementById('download-btn').addEventListener('click', function(e) {
+        if(this.getAttribute('href') === '#') {
+            e.preventDefault();
+            alert("Программа еще в разработке.\nСсылка активируется после выхода релиза.");
+        }
+    });
+</script>
+
+</body>
+</html>
