@@ -2,175 +2,91 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Soumy AI Hub</title>
     <style>
-        /* --- ОБЩИЕ СТИЛИ --- */
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #0f0f0f;
-            color: #ffffff;
-            margin: 0;
-            padding: 0;
-            display: flex;
-            flex-direction: column;
-            min-height: 100vh;
+        body { 
+            background-color: #0f0f0f; 
+            color: white; 
+            font-family: 'Segoe UI', sans-serif; 
+            margin: 0; 
+            padding: 20px;
+            text-align: center;
         }
-
-        /* --- ШАПКА И НАВИГАЦИЯ --- */
-        header {
-            background-color: #1a1a1a;
-            border-bottom: 2px solid #00ffff;
-            padding: 20px 40px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+        h1 { 
+            color: #00ffff; 
+            font-size: 3rem; 
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px rgba(0,255,255,0.5);
         }
-
-        .logo {
-            font-size: 2rem;
-            font-weight: bold;
-            color: #00ffff;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-        }
-
-        nav ul {
-            list-style: none;
-            display: flex;
-            gap: 30px;
-            margin: 0;
-            padding: 0;
-        }
-
-        nav li a {
-            text-decoration: none;
+        p.subtitle {
             color: #aaa;
             font-size: 1.2rem;
-            font-weight: 600;
-            transition: color 0.3s;
-            cursor: pointer;
-            padding-bottom: 5px;
-            border-bottom: 2px solid transparent;
+            margin-bottom: 40px;
         }
-
-        nav li a:hover, nav li a.active {
-            color: #00ffff;
-            border-bottom: 2px solid #00ffff;
-        }
-
-        /* --- КОНТЕЙНЕР СТРАНИЦ --- */
-        main {
-            flex: 1;
-            padding: 60px 20px;
-            max-width: 1200px;
-            margin: 0 auto;
-            width: 100%;
-        }
-
-        section {
-            display: none; /* Скрыты по умолчанию */
-            animation: fadeIn 0.5s ease-in-out;
-        }
-
-        section.active-section {
-            display: block;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        /* --- СТИЛИ ДЛЯ ГЛАВНОЙ --- */
-        .hero-title {
-            font-size: 3.5rem;
-            margin-bottom: 20px;
-            text-align: center;
-            background: linear-gradient(to right, #00ffff, #ff00ff);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .hero-desc {
-            font-size: 1.5rem;
-            text-align: center;
-            color: #ccc;
-            max-width: 800px;
-            margin: 0 auto 40px auto;
-            line-height: 1.6;
-        }
-
-        .features-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 30px;
-            margin-top: 50px;
-        }
-
-        .feature-card {
+        .card {
             background: #1e1e1e;
-            padding: 30px;
+            border: 1px solid #333;
             border-radius: 15px;
-            border-left: 5px solid #00ffff;
-            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            padding: 30px;
+            max-width: 600px;
+            margin: 20px auto;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            text-align: left;
         }
-
-        .feature-card h3 {
+        .card h2 {
             color: #fff;
             margin-top: 0;
-            font-size: 1.4rem;
+            border-bottom: 2px solid #00ffff;
+            padding-bottom: 10px;
         }
-
-        .feature-card p {
-            color: #bbb;
-            font-size: 1.1rem;
-        }
-
-        /* --- СТИЛИ ДЛЯ СКАЧИВАНИЯ --- */
-        .download-container {
-            background: #1e1e1e;
-            padding: 50px;
-            border-radius: 20px;
-            text-align: center;
-            max-width: 700px;
-            margin: 0 auto;
-            border: 1px solid #333;
-        }
-
-        .dl-btn {
+        .btn {
             display: inline-block;
-            padding: 20px 40px;
-            font-size: 1.5rem;
-            font-weight: bold;
+            padding: 15px 30px;
+            background: #333;
+            color: #fff;
             text-decoration: none;
-            border-radius: 10px;
-            transition: all 0.3s;
-            margin-top: 20px;
+            border-radius: 5px;
+            font-weight: bold;
             cursor: pointer;
+            transition: 0.3s;
+            margin-top: 15px;
         }
-
-        .btn-primary {
-            background-color: #00ffff;
+        .btn:hover {
+            background: #00ffff;
             color: #000;
         }
-
-        .btn-primary:hover {
-            background-color: #00cccc;
-            transform: scale(1.05);
-            box-shadow: 0 0 20px rgba(0, 255, 255, 0.4);
+        .status {
+            font-size: 0.9rem;
+            color: #ffaa00;
+            margin-left: 10px;
         }
+    </style>
+</head>
+<body>
 
-        .btn-secondary {
-            background-color: #ffaa00;
-            color: #000;
-        }
+    <h1>Soumy AI Hub</h1>
+    <p class="subtitle">Lightweight Generator for Low-Spec PCs</p>
 
-        .btn-secondary:hover {
-            background-color: #dd9900;
-            transform: scale(1.05);
-            box-shadow: 0 0 20px rgba(255, 170, 0, 0.4);
-        }
+    <!-- Блок Main -->
+    <div class="card">
+        <h2>Main Info</h2>
+        <p>Soumy KuLite Engine — это процедурный генератор видео.<br>Работает на Celeron без GPU.</p>
+        <button class="btn" onclick="alert('Главная страница активна')">Go to Main</button>
+    </div>
 
-        .status-badge
+    <!-- Блок Download AI -->
+    <div class="card">
+        <h2>Download AI Model <span class="status">(Coming Soon)</span></h2>
+        <p>Скачайте модель Soumy 1.0 KuLite (~3.5 MB).</p>
+        <button class="btn" onclick="alert('Модель еще в разработке!')">⬇ Get Model</button>
+    </div>
+
+    <!-- Блок Download App -->
+    <div class="card">
+        <h2>Download Program <span class="status">(In Dev)</span></h2>
+        <p>Консольное приложение ai-generator.exe для Windows.</p>
+        <button class="btn" onclick="alert('Программа скоро выйдет!')">⬇ Get Exe</button>
+    </div>
+
+</body>
+</html>
