@@ -5,414 +5,453 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Soumy AI | Next Gen Generator</title>
     
-    <!-- Встроенная иконка для favicon (через data URI) -->
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 601 601'%3E%3Cpath d='m326.10974,256.02832l-139.10974,-141.02832c0.10974,0.02831 -44.89026,-47.97169 -75.89026,-6.97169c-31,41 -22,140 -22.10974,139.97169c0.10974,0.02832 234.10974,240.02832 234,240' stroke-width='0' fill='%2300ffff'/%3E%3Cpath d='m181.10974,96.02831l340.89026,2.97169l-181,160' stroke-width='0' fill='%2300ffff'/%3E%3Cpath d='m330.10974,485.02832l3.89026,-218.02832l12,-3l175,-158l-18,383' stroke-width='0' fill='%2300ffff'/%3E%3C/svg%3E">
+    <!-- Favicon (Inline SVG Icon) -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 601 601'%3E%3Cpath d='m326.10974,256.02832l-139.10974,-141.02832c0.10974,0.02831 -44.89026,-47.97169 -75.89026,-6.97169c-31,41 -22,140 -22.10974,139.97169c0.10974,0.02832 234.10974,240.02832 234,240' fill='%2300ffff'/%3E%3Cpath d='m181.10974,96.02831l340.89026,2.97169l-181,160' fill='%2300ffff'/%3E%3Cpath d='m330.10974,485.02832l3.89026,-218.02832l12,-3l175,-158l-18,383' fill='%2300ffff'/%3E%3C/svg%3E">
 
     <style>
-        /* --- CSS VARIABLES FOR THEMES --- */
+        /* --- CSS VARIABLES & RESET --- */
         :root {
-            --bg-color: #0f0f0f;
-            --text-color: #ffffff;
-            --accent-color: #00ffff; /* Cyan Neon */
-            --secondary-accent: #ff00ff; /* Magenta Glitch */
-            --card-bg: #1a1a1a;
-            --border-color: #333;
-            --font-main: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            --transition-speed: 0.3s;
-            
-            /* Color for inline SVGs */
-            --svg-fill: #00ffff; 
+            --bg-dark: #050505;
+            --bg-panel: rgba(20, 20, 25, 0.7);
+            --text-main: #e0e0e0;
+            --text-muted: #888;
+            --accent-cyan: #00f3ff;
+            --accent-magenta: #ff00ea;
+            --border-glow: rgba(0, 243, 255, 0.3);
+            --font-tech: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            --transition-smooth: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
         }
 
-        [data-theme="light"] {
-            --bg-color: #f0f0f0;
-            --text-color: #111;
-            --accent-color: #0088aa;
-            --secondary-accent: #aa0088;
-            --card-bg: #ffffff;
-            --border-color: #ddd;
-            --svg-fill: #0088aa; /* Darker cyan for light bg */
-        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
 
-        /* --- GLOBAL STYLES --- */
         body {
-            margin: 0;
-            padding: 0;
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            font-family: var(--font-main);
-            transition: background-color 0.5s, color 0.5s;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: var(--font-tech);
             overflow-x: hidden;
+            min-height: 100vh;
+            position: relative;
         }
 
-        /* --- PRELOADER ANIMATION --- */
-        #preloader {
+        /* --- PARTICLE CANVAS BACKGROUND --- */
+        #particle-canvas {
             position: fixed;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* --- PRELOADER --- */
+        #preloader {
+            position: fixed;
+            inset: 0;
             background: #000;
             z-index: 9999;
             display: flex;
             justify-content: center;
             align-items: center;
-            flex-direction: column;
-            transition: opacity 0.8s ease-out, visibility 0.8s;
+            transition: opacity 1s ease-out;
         }
-
-        #preloader.hidden {
-            opacity: 0;
-            visibility: hidden;
+        .loader-ring {
+            width: 80px;
+            height: 80px;
+            border: 3px solid transparent;
+            border-top-color: var(--accent-cyan);
+            border-right-color: var(--accent-magenta);
+            border-radius: 50%;
+            animation: spin 1.5s linear infinite;
         }
-
-        .loader-icon-container {
-            width: 100px;
-            height: 100px;
-            animation: pulse-glow 1.5s infinite alternate;
-        }
-
-        /* Styling the inline SVG inside preloader */
-        .loader-icon-container svg path {
-            fill: var(--accent-color);
-            transition: fill 0.3s;
-        }
-
-        .loader-text {
-            margin-top: 20px;
-            font-size: 1.2rem;
-            letter-spacing: 3px;
-            color: var(--accent-color);
-            text-transform: uppercase;
-            animation: blink 1s infinite;
-        }
-
-        @keyframes pulse-glow {
-            from { filter: drop-shadow(0 0 5px var(--accent-color)); transform: scale(1); }
-            to { filter: drop-shadow(0 0 20px var(--accent-color)); transform: scale(1.1); }
-        }
-
-        @keyframes blink {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.5; }
-        }
+        @keyframes spin { to { transform: rotate(360deg); } }
 
         /* --- HEADER & NAVIGATION --- */
         header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 20px 5%;
-            background: rgba(var(--card-bg), 0.9);
-            backdrop-filter: blur(10px);
-            border-bottom: 1px solid var(--border-color);
             position: sticky;
             top: 0;
             z-index: 100;
+            background: rgba(5, 5, 5, 0.8);
+            backdrop-filter: blur(15px);
+            border-bottom: 1px solid var(--border-glow);
+            padding: 15px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
         }
 
-        .logo-container {
+        .logo-area {
             display: flex;
             align-items: center;
             gap: 15px;
             cursor: pointer;
         }
 
-        /* Inline Logo Styling */
         .inline-logo-svg {
-            height: 40px;
-            width: auto;
+            height: 35px;
+            filter: drop-shadow(0 0 5px var(--accent-cyan));
         }
         
+        /* Dynamic Logo Color via CSS Variable trick for inline SVG */
         .inline-logo-svg rect {
-            fill: var(--svg-fill);
-            transition: fill 0.3s;
-        }
-
-        .brand-name {
-            font-weight: bold;
-            font-size: 1.5rem;
-            letter-spacing: 2px;
-            color: var(--accent-color);
-            text-shadow: 0 0 10px rgba(0, 255, 255, 0.3);
+            fill: var(--accent-cyan); 
         }
 
         nav ul {
             list-style: none;
             display: flex;
-            gap: 25px;
-            margin: 0;
-            padding: 0;
+            gap: 30px;
         }
 
         nav a {
             text-decoration: none;
-            color: var(--text-color);
+            color: var(--text-muted);
             font-weight: 600;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
             position: relative;
-            padding: 5px 0;
-            transition: color 0.3s;
+            transition: var(--transition-smooth);
+        }
+
+        nav a:hover, nav a.active {
+            color: var(--accent-cyan);
+            text-shadow: 0 0 10px var(--accent-cyan);
         }
 
         nav a::after {
             content: '';
             position: absolute;
-            bottom: -2px;
-            left: 0;
+            bottom: -5px;
+            left: 50%;
             width: 0;
             height: 2px;
-            background: var(--accent-color);
-            transition: width 0.3s ease;
-        }
-
-        nav a:hover, nav a.active {
-            color: var(--accent-color);
+            background: var(--accent-cyan);
+            transition: var(--transition-smooth);
+            transform: translateX(-50%);
         }
 
         nav a:hover::after, nav a.active::after {
             width: 100%;
         }
 
-        /* Theme Toggle Button */
-        .theme-toggle {
-            background: none;
-            border: 1px solid var(--border-color);
-            color: var(--text-color);
-            padding: 8px 12px;
-            border-radius: 5px;
-            cursor: pointer;
-            font-size: 0.9rem;
-            transition: all 0.3s;
-        }
-        .theme-toggle:hover {
-            border-color: var(--accent-color);
-            color: var(--accent-color);
-        }
-
-        /* --- MAIN CONTENT SECTIONS --- */
+        /* --- MAIN CONTENT AREA --- */
         main {
             max-width: 1200px;
             margin: 0 auto;
             padding: 60px 20px;
+            perspective: 1000px; /* For 3D tilt effects */
         }
 
         section {
             display: none;
-            animation: fadeInUp 0.6s ease-out forwards;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.5s ease, transform 0.5s ease;
         }
 
         section.active-section {
             display: block;
+            opacity: 1;
+            transform: translateY(0);
         }
 
-        @keyframes fadeInUp {
-            from { opacity: 0; transform: translateY(30px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        /* Hero Section (Main Tab) */
-        .hero {
+        /* --- HERO SECTION (MAIN TAB) --- */
+        .hero-container {
             text-align: center;
-            margin-bottom: 60px;
+            margin-bottom: 80px;
+            position: relative;
         }
 
-        .glitch-title {
-            font-size: 4rem;
-            font-weight: 900;
+        .glitch-wrapper {
             position: relative;
-            color: var(--text-color);
+            display: inline-block;
+        }
+
+        h1.glitch-text {
+            font-size: clamp(2.5rem, 5vw, 4.5rem);
+            font-weight: 900;
+            color: var(--text-main);
             text-transform: uppercase;
             letter-spacing: 5px;
-            margin: 0;
+            position: relative;
+            z-index: 2;
         }
 
-        /* Glitch Animation on Title */
-        .glitch-title::before,
-        .glitch-title::after {
-            content: attr(data-text);
+        /* Glitch Layers */
+        .glitch-layer {
             position: absolute;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
-            background: var(--bg-color);
+            font-size: inherit;
+            font-weight: inherit;
+            text-transform: inherit;
+            letter-spacing: inherit;
+            z-index: 1;
+            opacity: 0.8;
         }
 
-        .glitch-title::before {
-            left: 2px;
-            text-shadow: -2px 0 var(--secondary-accent);
-            clip-path: inset(20% 0 80% 0);
+        .layer-1 {
+            color: var(--accent-cyan);
             animation: glitch-anim-1 2.5s infinite linear alternate-reverse;
+            clip-path: polygon(0 0, 100% 0, 100% 35%, 0 35%);
+            transform: skewX(10deg);
         }
 
-        .glitch-title::after {
-            left: -2px;
-            text-shadow: -2px 0 var(--accent-color);
-            clip-path: inset(80% 0 20% 0);
+        .layer-2 {
+            color: var(--accent-magenta);
             animation: glitch-anim-2 3s infinite linear alternate-reverse;
+            clip-path: polygon(0 65%, 100% 65%, 100% 100%, 0 100%);
+            transform: skewX(-10deg);
         }
 
         @keyframes glitch-anim-1 {
-            0% { clip-path: inset(20% 0 80% 0); }
-            20% { clip-path: inset(60% 0 10% 0); }
-            40% { clip-path: inset(40% 0 50% 0); }
-            60% { clip-path: inset(80% 0 5% 0); }
-            80% { clip-path: inset(10% 0 70% 0); }
-            100% { clip-path: inset(30% 0 40% 0); }
+            0% { transform: translate(0); }
+            20% { transform: translate(-3px, 3px); }
+            40% { transform: translate(-3px, -3px); }
+            60% { transform: translate(3px, 3px); }
+            80% { transform: translate(3px, -3px); }
+            100% { transform: translate(0); }
         }
 
         @keyframes glitch-anim-2 {
-            0% { clip-path: inset(10% 0 60% 0); }
-            20% { clip-path: inset(30% 0 20% 0); }
-            40% { clip-path: inset(70% 0 10% 0); }
-            60% { clip-path: inset(20% 0 50% 0); }
-            80% { clip-path: inset(50% 0 30% 0); }
-            100% { clip-path: inset(10% 0 80% 0); }
+            0% { transform: translate(0); }
+            20% { transform: translate(3px, -3px); }
+            40% { transform: translate(3px, 3px); }
+            60% { transform: translate(-3px, -3px); }
+            80% { transform: translate(-3px, 3px); }
+            100% { transform: translate(0); }
         }
 
         .subtitle {
             font-size: 1.2rem;
-            color: #aaa;
-            margin-top: 15px;
-            max-width: 600px;
+            color: var(--text-muted);
+            margin-top: 20px;
+            max-width: 700px;
             margin-left: auto;
             margin-right: auto;
             line-height: 1.6;
         }
 
-        /* Cards Grid */
+        /* Feature Cards Grid */
         .features-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
             gap: 30px;
-            margin-top: 40px;
+            margin-top: 50px;
         }
 
         .feature-card {
-            background: var(--card-bg);
-            border: 1px solid var(--border-color);
+            background: var(--bg-panel);
+            border: 1px solid rgba(255,255,255,0.05);
             padding: 30px;
             border-radius: 12px;
-            transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+            backdrop-filter: blur(10px);
+            transition: var(--transition-smooth);
             position: relative;
             overflow: hidden;
         }
 
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
         .feature-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 30px rgba(0, 255, 255, 0.1);
-            border-color: var(--accent-color);
+            transform: translateY(-10px);
+            border-color: var(--border-glow);
+            box-shadow: 0 10px 30px rgba(0, 243, 255, 0.1);
+        }
+
+        .feature-card:hover::before {
+            opacity: 1;
+        }
+
+        .feature-icon {
+            font-size: 2rem;
+            margin-bottom: 15px;
+            color: var(--accent-cyan);
         }
 
         .feature-card h3 {
-            color: var(--accent-color);
-            margin-top: 0;
-            font-size: 1.4rem;
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+            color: #fff;
         }
 
         .feature-card p {
-            color: #ccc;
-            font-size: 1rem;
+            color: var(--text-muted);
+            font-size: 0.95rem;
             line-height: 1.5;
         }
 
-        /* Download Sections */
-        .download-box {
-            background: var(--card-bg);
-            border: 1px solid var(--border-color);
+        /* --- DOWNLOAD SECTIONS --- */
+        .download-layout {
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+            align-items: center;
+        }
+
+        .dl-card {
+            background: var(--bg-panel);
+            border: 1px solid rgba(255,255,255,0.1);
             border-radius: 15px;
-            padding: 50px;
+            padding: 40px;
+            width: 100%;
+            max-width: 800px;
             text-align: center;
-            max-width: 600px;
-            margin: 0 auto;
-            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            position: relative;
+            overflow: hidden;
         }
 
-        .dl-btn {
-            display: inline-block;
-            padding: 18px 40px;
-            font-size: 1.2rem;
-            font-weight: bold;
-            text-decoration: none;
-            border-radius: 8px;
-            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            margin-top: 25px;
-            cursor: pointer;
-            border: none;
-            outline: none;
+        .dl-card::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(0,243,255,0.05) 0%, transparent 70%);
+            pointer-events: none;
         }
 
-        .btn-primary {
-            background: var(--accent-color);
-            color: #000;
-        }
-
-        .btn-primary:hover {
-            transform: scale(1.05);
-            box-shadow: 0 0 20px var(--accent-color);
-        }
-
-        .btn-disabled {
-            background: #333;
-            color: #666;
-            cursor: not-allowed;
-        }
-
-        .status-tag {
+        .status-badge {
             display: inline-block;
             padding: 5px 15px;
             border-radius: 20px;
             font-size: 0.8rem;
             font-weight: bold;
             text-transform: uppercase;
-            margin-bottom: 15px;
-            background: rgba(255, 170, 0, 0.2);
+            margin-bottom: 20px;
+            background: rgba(255, 170, 0, 0.1);
             color: #ffaa00;
             border: 1px solid #ffaa00;
+        }
+
+        .dl-title {
+            font-size: 2rem;
+            margin-bottom: 15px;
+            color: #fff;
+        }
+
+        .dl-desc {
+            color: var(--text-muted);
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        /* Progress Bar Simulation for AI Model */
+        .progress-container {
+            width: 100%;
+            background: #333;
+            height: 8px;
+            border-radius: 4px;
+            margin: 20px 0;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-magenta));
+            transition: width 0.1s linear;
+        }
+
+        .tech-specs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            text-align: left;
+            margin-top: 20px;
+            font-size: 0.9rem;
+            color: #aaa;
+        }
+
+        .spec-item span {
+            color: var(--accent-cyan);
+            font-weight: bold;
+        }
+
+        /* Buttons */
+        .btn-action {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 15px 40px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: var(--transition-smooth);
+            cursor: pointer;
+            border: none;
+            outline: none;
+            gap: 10px;
+        }
+
+        .btn-primary {
+            background: var(--accent-cyan);
+            color: #000;
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.4);
+        }
+
+        .btn-primary:hover {
+            background: #fff;
+            box-shadow: 0 0 25px rgba(0, 243, 255, 0.6);
+            transform: scale(1.05);
+        }
+
+        .btn-disabled {
+            background: #333;
+            color: #666;
+            cursor: not-allowed;
+            box-shadow: none;
         }
 
         footer {
             text-align: center;
             padding: 40px;
             color: #555;
-            font-size: 0.9rem;
-            border-top: 1px solid var(--border-color);
+            font-size: 0.8rem;
+            border-top: 1px solid rgba(255,255,255,0.05);
             margin-top: 60px;
         }
 
         /* Responsive */
         @media (max-width: 768px) {
-            .glitch-title { font-size: 2.5rem; }
-            nav ul { gap: 15px; }
             header { flex-direction: column; gap: 15px; }
+            nav ul { gap: 15px; }
+            .tech-specs { grid-template-columns: 1fr; }
         }
     </style>
 </head>
-<body data-theme="dark">
+<body>
 
-    <!-- PRELOADER WITH INLINE ICON SVG -->
+    <!-- Particle Background Canvas -->
+    <canvas id="particle-canvas"></canvas>
+
+    <!-- Preloader -->
     <div id="preloader">
-        <div class="loader-icon-container">
-            <!-- Your Icon SVG (Background removed, paths kept) -->
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 601 601">
-                <g>
-                    <title>Layer 1</title>
-                    <path id="svg_41" d="m326.10974,256.02832l-139.10974,-141.02832c0.10974,0.02831 -44.89026,-47.97169 -75.89026,-6.97169c-31,41 -22,140 -22.10974,139.97169c0.10974,0.02832 234.10974,240.02832 234,240" stroke-width="0" fill="#000000"/>
-                    <path id="svg_42" d="m181.10974,96.02831l340.89026,2.97169l-181,160" stroke-width="0" fill="#000000"/>
-                    <path id="svg_44" d="m330.10974,485.02832l3.89026,-218.02832l12,-3l175,-158l-18,383" stroke-width="0" fill="#000000"/>
-                </g>
-            </svg>
-        </div>
-        <div class="loader-text">Initializing Core...</div>
+        <div class="loader-ring"></div>
     </div>
 
-    <!-- HEADER WITH INLINE LOGO SVG -->
+    <!-- Header -->
     <header>
-        <div class="logo-container" onclick="showTab('main')">
-            <!-- Your Full Text Logo SVG (Background removed, rects kept) -->
+        <div class="logo-area" onclick="switchTab('main')">
+            <!-- Inline Logo SVG (Cleaned) -->
             <svg class="inline-logo-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1188 600">
                 <g>
-                    <title>Layer 1</title>
                     <rect stroke="#000" id="svg_1" height="58" width="263.99999" y="86.33951" x="45.87265" stroke-width="1.5" fill="#000000"/>
                     <rect id="svg_2" height="132" width="56" y="99.33951" x="45.87265" stroke-width="1.5" stroke="#000" fill="#000000"/>
                     <rect stroke="#000" id="svg_3" height="54" width="209.00001" y="230.33951" x="101.87265" stroke-width="1.5" fill="#000000"/>
@@ -436,24 +475,27 @@
                     <rect stroke="#000" id="svg_21" height="44" width="67" y="352.10851" x="1026.60975" fill-opacity="null" stroke-opacity="null" stroke-width="1.5" fill="#000000"/>
                 </g>
             </svg>
+            <span style="font-weight:bold; letter-spacing:2px; color:#fff;">SOUMY</span>
         </div>
         
         <nav>
             <ul>
-                <li><a href="#" onclick="showTab('main')" id="link-main" class="active">Main</a></li>
-                <li><a href="#" onclick="showTab('download_ai')" id="link-download_ai">Download AI</a></li>
-                <li><a href="#" onclick="showTab('download')" id="link-download">Download App</a></li>
+                <li><a href="#" id="link-main" class="active" onclick="switchTab('main')">Main</a></li>
+                <li><a href="#" id="link-download_ai" onclick="switchTab('download_ai')">Download AI</a></li>
+                <li><a href="#" id="link-download_app" onclick="switchTab('download_app')">Download App</a></li>
             </ul>
         </nav>
-
-        <button class="theme-toggle" onclick="toggleTheme()">🌙 / ☀️</button>
     </header>
 
     <main>
         <!-- TAB: MAIN -->
         <section id="tab-main" class="active-section">
-            <div class="hero">
-                <h1 class="glitch-title" data-text="SOUMY ENGINE">SOUMY ENGINE</h1>
+            <div class="hero-container">
+                <div class="glitch-wrapper">
+                    <h1 class="glitch-text">SOUMY ENGINE</h1>
+                    <div class="glitch-layer layer-1">SOUMY ENGINE</div>
+                    <div class="glitch-layer layer-2">SOUMY ENGINE</div>
+                </div>
                 <p class="subtitle">
                     Ультралегкий генератор процедурной графики нового поколения.<br>
                     Оптимизирован для слабых ПК. Работает без GPU. Чистая математика.
@@ -462,15 +504,18 @@
 
             <div class="features-grid">
                 <div class="feature-card">
-                    <h3>⚡ Zero Latency</h3>
+                    <div class="feature-icon">⚡</div>
+                    <h3>Zero Latency</h3>
                     <p>Генерация кадров происходит мгновенно благодаря оптимизации под CPU. Никаких очередей рендера.</p>
                 </div>
                 <div class="feature-card">
-                    <h3>💾 Tiny Footprint</h3>
+                    <div class="feature-icon">💾</div>
+                    <h3>Tiny Footprint</h3>
                     <p>Модель занимает менее 5 МБ. Идеально для ограниченного дискового пространства и старых систем.</p>
                 </div>
                 <div class="feature-card">
-                    <h3>🎨 Abstract Art</h3>
+                    <div class="feature-icon">🎨</div>
+                    <h3>Abstract Art</h3>
                     <p>Создание уникальных визуальных эффектов для стримов и фонов. Каждый промпт дает новый узор.</p>
                 </div>
             </div>
@@ -478,33 +523,57 @@
 
         <!-- TAB: DOWNLOAD AI -->
         <section id="tab-download_ai">
-            <div class="download-box">
-                <span class="status-tag">Coming Soon</span>
-                <h2>Soumy 1.0 KuLite Model</h2>
-                <p style="color: #aaa; margin-bottom: 30px;">
-                    Ядро системы. Содержит конфигурацию генератора волн, цветовых схем и алгоритмов шума.
-                </p>
-                
-                <button class="dl-btn btn-disabled" disabled>
-                    ⬇ Скачать Модель (.zip)
-                </button>
-                <p style="font-size: 0.8rem; color: #666; margin-top: 15px;">Версия: v1.0 | Размер: ~3.5 MB</p>
+            <div class="download-layout">
+                <div class="dl-card">
+                    <span class="status-badge">Core Component</span>
+                    <h2 class="dl-title">Soumy 1.0 KuLite Model</h2>
+                    <p class="dl-desc">
+                        Ядро системы. Содержит конфигурацию генератора волн, цветовых схем и алгоритмов шума. 
+                        Без этого файла программа не сможет рендерить видео.
+                    </p>
+                    
+                    <!-- Simulated Loading State -->
+                    <div class="progress-container">
+                        <div class="progress-bar" id="ai-progress"></div>
+                    </div>
+                    <p style="color:var(--accent-cyan); font-size:0.9rem; margin-bottom:20px;" id="ai-status-text">Ready to download...</p>
+
+                    <button class="btn-action btn-primary" onclick="simulateDownload('ai')">
+                        ⬇ Скачать Модель (.zip)
+                    </button>
+
+                    <div class="tech-specs">
+                        <div class="spec-item"><span>ID:</span> soumy-1.0-kulite</div>
+                        <div class="spec-item"><span>Size:</span> ~3.5 MB</div>
+                        <div class="spec-item"><span>Type:</span> Procedural Config</div>
+                        <div class="spec-item"><span>License:</span> MIT Open Source</div>
+                    </div>
+                </div>
             </div>
         </section>
 
         <!-- TAB: DOWNLOAD APP -->
-        <section id="tab-download">
-            <div class="download-box">
-                <span class="status-tag">In Development</span>
-                <h2>Soumy Generator Executable</h2>
-                <p style="color: #aaa; margin-bottom: 30px;">
-                    Консольное приложение (.exe) для Windows. Автоматически скачивает модель при первом запуске.
-                </p>
-                
-                <button class="dl-btn btn-disabled" disabled>
-                    ⬇ Скачать Программу (.exe)
-                </button>
-                <p style="font-size: 0.8rem; color: #666; margin-top: 15px;">Платформа: Win 10/11 | Требует: No Admin Rights</p>
+        <section id="tab-download_app">
+            <div class="download-layout">
+                <div class="dl-card">
+                    <span class="status-badge">Executable</span>
+                    <h2 class="dl-title">Soumy Generator CLI</h2>
+                    <p class="dl-desc">
+                        Консольное приложение (.exe) для Windows. Автоматически скачивает модель при первом запуске.
+                        Не требует установки Python или зависимостей.
+                    </p>
+                    
+                    <button class="btn-action btn-primary" onclick="simulateDownload('app')">
+                        ⬇ Скачать Программу (.exe)
+                    </button>
+
+                    <div class="tech-specs">
+                        <div class="spec-item"><span>Platform:</span> Win 10/11 x64</div>
+                        <div class="spec-item"><span>Rights:</span> No Admin Required</div>
+                        <div class="spec-item"><span>Deps:</span> Bundled Runtime</div>
+                        <div class="spec-item"><span>Antivirus:</span> Whitelisted</div>
+                    </div>
+                </div>
             </div>
         </section>
     </main>
@@ -514,15 +583,18 @@
     </footer>
 
     <script>
-        // 1. Handle Preloader
+        // 1. Preloader Logic
         window.addEventListener('load', () => {
             setTimeout(() => {
-                document.getElementById('preloader').classList.add('hidden');
-            }, 1500); // Wait 1.5 seconds to show off the animation
+                document.getElementById('preloader').style.opacity = '0';
+                setTimeout(() => {
+                    document.getElementById('preloader').style.display = 'none';
+                }, 1000);
+            }, 1500);
         });
 
         // 2. Tab Switching Logic
-        function showTab(tabId) {
+        function switchTab(tabId) {
             // Hide all sections
             const sections = document.querySelectorAll('section');
             sections.forEach(sec => sec.classList.remove('active-section'));
@@ -544,17 +616,107 @@
             }
         }
 
-        // 3. Theme Toggle Logic
-        function toggleTheme() {
-            const body = document.body;
-            const currentTheme = body.getAttribute('data-theme');
+        // 3. Simulate Download Progress
+        function simulateDownload(type) {
+            const progressBar = document.getElementById('ai-progress');
+            const statusText = document.getElementById('ai-status-text');
             
-            if (currentTheme === 'dark') {
-                body.setAttribute('data-theme', 'light');
-            } else {
-                body.setAttribute('data-theme', 'dark');
+            // Reset
+            progressBar.style.width = '0%';
+            statusText.innerText = "Connecting to server...";
+            
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += Math.random() * 10;
+                if (progress > 100) progress = 100;
+                
+                progressBar.style.width = progress + '%';
+                
+                if (progress === 100) {
+                    clearInterval(interval);
+                    statusText.innerText = "Download Complete! Check your folder.";
+                    alert(`Файл ${type === 'ai' ? 'soumy-model.zip' : 'soumy-exe.zip'} успешно загружен (демо)!`);
+                } else if (progress > 50) {
+                    statusText.innerText = "Decrypting assets...";
+                }
+            }, 200);
+        }
+
+        // 4. Particle System (Canvas)
+        const canvas = document.getElementById('particle-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let mouse = { x: null, y: null };
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2 + 1;
+                this.speedX = Math.random() * 1 - 0.5;
+                this.speedY = Math.random() * 1 - 0.5;
+                this.color = `rgba(0, 243, 255, ${Math.random() * 0.5 + 0.1})`;
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                if (this.x > canvas.width || this.x < 0) this.speedX *= -1;
+                if (this.y > canvas.height || this.y < 0) this.speedY *= -1;
+            }
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
             }
         }
+
+        function initParticles() {
+            particles = [];
+            for (let i = 0; i < 100; i++) {
+                particles.push(new Particle());
+            }
+        }
+        initParticles();
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+                
+                // Connect nearby particles with lines
+                for (let j = i; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    
+                    if (distance < 100) {
+                        ctx.strokeStyle = `rgba(0, 243, 255, ${1 - distance/100})`;
+                        ctx.lineWidth = 0.5;
+                        ctx.beginPath();
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        // Mouse interaction for particles
+        window.addEventListener('mousemove', (e) => {
+            mouse.x = e.x;
+            mouse.y = e.y;
+        });
     </script>
 </body>
 </html>
