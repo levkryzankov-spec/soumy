@@ -92,7 +92,6 @@
             filter: drop-shadow(0 0 5px var(--accent-cyan));
         }
         
-        /* Dynamic Logo Color via CSS Variable trick for inline SVG */
         .inline-logo-svg rect {
             fill: var(--accent-cyan); 
         }
@@ -140,7 +139,7 @@
             max-width: 1200px;
             margin: 0 auto;
             padding: 60px 20px;
-            perspective: 1000px; /* For 3D tilt effects */
+            perspective: 1000px;
         }
 
         section {
@@ -178,7 +177,6 @@
             z-index: 2;
         }
 
-        /* Glitch Layers */
         .glitch-layer {
             position: absolute;
             top: 0;
@@ -350,40 +348,6 @@
             line-height: 1.6;
         }
 
-        /* Progress Bar Simulation for AI Model */
-        .progress-container {
-            width: 100%;
-            background: #333;
-            height: 8px;
-            border-radius: 4px;
-            margin: 20px 0;
-            overflow: hidden;
-            position: relative;
-        }
-
-        .progress-bar {
-            height: 100%;
-            width: 0%;
-            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-magenta));
-            transition: width 0.1s linear;
-        }
-
-        .tech-specs {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 15px;
-            text-align: left;
-            margin-top: 20px;
-            font-size: 0.9rem;
-            color: #aaa;
-        }
-
-        .spec-item span {
-            color: var(--accent-cyan);
-            font-weight: bold;
-        }
-
-        /* Buttons */
         .btn-action {
             display: inline-flex;
             align-items: center;
@@ -412,13 +376,6 @@
             transform: scale(1.05);
         }
 
-        .btn-disabled {
-            background: #333;
-            color: #666;
-            cursor: not-allowed;
-            box-shadow: none;
-        }
-
         footer {
             text-align: center;
             padding: 40px;
@@ -432,7 +389,6 @@
         @media (max-width: 768px) {
             header { flex-direction: column; gap: 15px; }
             nav ul { gap: 15px; }
-            .tech-specs { grid-template-columns: 1fr; }
         }
     </style>
 </head>
@@ -532,22 +488,14 @@
                         Без этого файла программа не сможет рендерить видео.
                     </p>
                     
-                    <!-- Simulated Loading State -->
-                    <div class="progress-container">
-                        <div class="progress-bar" id="ai-progress"></div>
-                    </div>
-                    <p style="color:var(--accent-cyan); font-size:0.9rem; margin-bottom:20px;" id="ai-status-text">Ready to download...</p>
-
-                    <button class="btn-action btn-primary" onclick="simulateDownload('ai')">
+                    <!-- Ссылка на релиз модели -->
+                    <a href="https://github.com/levkryzankov-spec/soumy/releases/download/v1.0/soumy-1.0-kulite.zip" class="btn-action btn-primary">
                         ⬇ Скачать Модель (.zip)
-                    </button>
+                    </a>
 
-                    <div class="tech-specs">
-                        <div class="spec-item"><span>ID:</span> soumy-1.0-kulite</div>
-                        <div class="spec-item"><span>Size:</span> ~3.5 MB</div>
-                        <div class="spec-item"><span>Type:</span> Procedural Config</div>
-                        <div class="spec-item"><span>License:</span> MIT Open Source</div>
-                    </div>
+                    <p style="color:var(--text-muted); font-size:0.9rem; margin-top:20px;">
+                        *Если вы скачали программу Soumy Dev, модель загрузится автоматически при первой команде generate.
+                    </p>
                 </div>
             </div>
         </section>
@@ -557,21 +505,26 @@
             <div class="download-layout">
                 <div class="dl-card">
                     <span class="status-badge">Executable</span>
-                    <h2 class="dl-title">Soumy Generator CLI</h2>
+                    <h2 class="dl-title">Soumy Program (Dev Build)</h2>
                     <p class="dl-desc">
-                        Консольное приложение (.exe) для Windows. Автоматически скачивает модель при первом запуске.
-                        Не требует установки Python или зависимостей.
+                        Консольное приложение (.exe) для Windows. 
+                        Это тестовая сборка "Soumy 1.0 KuLite". Ничему не обучена, но генерирует видосики!
                     </p>
                     
-                    <button class="btn-action btn-primary" onclick="simulateDownload('app')">
-                        ⬇ Скачать Программу (.exe)
-                    </button>
+                    <!-- Ссылка на релиз программы soumy-dev.zip -->
+                    <a href="https://github.com/levkryzankov-spec/soumy/releases/download/soumy_program_1/soumy-dev.zip" class="btn-action btn-primary">
+                        ⬇ Скачать Soumy Dev (.zip)
+                    </a>
 
-                    <div class="tech-specs">
-                        <div class="spec-item"><span>Platform:</span> Win 10/11 x64</div>
-                        <div class="spec-item"><span>Rights:</span> No Admin Required</div>
-                        <div class="spec-item"><span>Deps:</span> Bundled Runtime</div>
-                        <div class="spec-item"><span>Antivirus:</span> Whitelisted</div>
+                    <div class="tech-specs" style="margin-top: 30px; text-align: left; max-width: 600px; margin-left: auto; margin-right: auto;">
+                        <h3 style="color: var(--accent-cyan); margin-bottom: 15px;">Инструкция по запуску:</h3>
+                        <ol style="list-style-position: inside; color: #ccc; line-height: 1.8;">
+                            <li>Распакуйте архив в папку <code>C:\soumy-data</code>.</li>
+                            <li>Откройте PowerShell (<code>Win + R</code> -> <code>pwsh</code>).</li>
+                            <li>Перейдите в папку: <code>cd C:\soumy-data</code>.</li>
+                            <li>Запустите движок: <code>.\soumy.exe download</code> (чтобы скачать модель).</li>
+                            <li>Генерируйте: <code>.\soumy.exe generate soumy-1.0-kulite 5s320p waves ; none</code></li>
+                        </ol>
                     </div>
                 </div>
             </div>
@@ -595,58 +548,27 @@
 
         // 2. Tab Switching Logic
         function switchTab(tabId) {
-            // Hide all sections
             const sections = document.querySelectorAll('section');
             sections.forEach(sec => sec.classList.remove('active-section'));
 
-            // Remove active class from links
             const links = document.querySelectorAll('nav a');
             links.forEach(link => link.classList.remove('active'));
 
-            // Show selected section
             const activeSection = document.getElementById('tab-' + tabId);
             if (activeSection) {
                 activeSection.classList.add('active-section');
             }
 
-            // Highlight current link
             const activeLink = document.getElementById('link-' + tabId);
             if (activeLink) {
                 activeLink.classList.add('active');
             }
         }
 
-        // 3. Simulate Download Progress
-        function simulateDownload(type) {
-            const progressBar = document.getElementById('ai-progress');
-            const statusText = document.getElementById('ai-status-text');
-            
-            // Reset
-            progressBar.style.width = '0%';
-            statusText.innerText = "Connecting to server...";
-            
-            let progress = 0;
-            const interval = setInterval(() => {
-                progress += Math.random() * 10;
-                if (progress > 100) progress = 100;
-                
-                progressBar.style.width = progress + '%';
-                
-                if (progress === 100) {
-                    clearInterval(interval);
-                    statusText.innerText = "Download Complete! Check your folder.";
-                    alert(`Файл ${type === 'ai' ? 'soumy-model.zip' : 'soumy-exe.zip'} успешно загружен (демо)!`);
-                } else if (progress > 50) {
-                    statusText.innerText = "Decrypting assets...";
-                }
-            }, 200);
-        }
-
-        // 4. Particle System (Canvas)
+        // 3. Particle System (Canvas)
         const canvas = document.getElementById('particle-canvas');
         const ctx = canvas.getContext('2d');
         let particles = [];
-        let mouse = { x: null, y: null };
 
         function resizeCanvas() {
             canvas.width = window.innerWidth;
@@ -692,7 +614,6 @@
                 particles[i].update();
                 particles[i].draw();
                 
-                // Connect nearby particles with lines
                 for (let j = i; j < particles.length; j++) {
                     const dx = particles[i].x - particles[j].x;
                     const dy = particles[i].y - particles[j].y;
@@ -711,12 +632,6 @@
             requestAnimationFrame(animateParticles);
         }
         animateParticles();
-
-        // Mouse interaction for particles
-        window.addEventListener('mousemove', (e) => {
-            mouse.x = e.x;
-            mouse.y = e.y;
-        });
     </script>
 </body>
 </html>
