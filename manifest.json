@@ -1,0 +1,11 @@
+{
+  "latest_version": "1.0",
+  "models": [
+    {
+      "id": "soumy-1.0-kulite",
+      "name": "Soumy 1.0 KuLite",
+      "description": "Ultra-light procedural generator.",
+      "file_url": "https://github.com/levkryzankov-spec/soumy/releases/download/soumy_1.0-kulite/soumy-1.0-kulite.zip"
+    }
+  ]
+}
